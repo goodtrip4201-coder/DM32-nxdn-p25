@@ -26,7 +26,7 @@ RELEASE_VARIANTS = ('full', 'multimode', 'dmr-fm')
 SIGNAL_MODULES = {'monitor-scan': 'MONITOR_SCAN', 'cw': 'CW'}
 OPTIONAL_MODULES = {
 	'aprs': 'APRS', 'dstar': 'DSTAR', 'm17': 'M17', 'mdc1200': 'MDC1200',
-	'nxdn': 'NXDN', 'p25': 'P25', 'rssi-graph': 'RSSI_GRAPH', 'ysf': 'YSF',
+	'nxdn': 'NXDN', 'p25': 'P25', 'rssi-graph': 'RSSI_GRAPH', 'spectrum': 'SPECTRUM', 'ysf': 'YSF',
 	**SIGNAL_MODULES,
 }
 EXPERIMENTAL_MODULES = {'monitor-scan': 'MONITOR_SCAN', 'cw': 'CW', 'satellite': 'SATELLITE_TLE'}
@@ -381,7 +381,20 @@ def prepare(tree, dstar=False):
 	run('git', 'apply', '--binary', '-C1', PATCH_DIR / ('auto-digital-dstar.patch' if dstar else 'auto-digital-nodstar.patch'), cwd=tree)
 	run('git', 'apply', '--binary', '-C1', PATCH_DIR / 'auto-mappings.patch', cwd=tree)
 	run('git', 'apply', '--binary', PATCH_DIR / 'aprs-gps-beacon.patch', cwd=tree)
+	run('git', 'apply', '--binary', PATCH_DIR / 'spectrum.patch', cwd=tree)
+	run('python3', tree / 'tools/i18n.py', '--sync', cwd=tree)
 	run('git', 'submodule', 'update', '--init', '--depth=1', 'third_party/FreeRTOS-Kernel', cwd=tree)
+
+
+def check_spectrum():
+	"""Host test of the RSSI-sweep planner. No radio and no C-SKY compiler."""
+	root = ROOT / 'experimental/spectrum'
+	with tempfile.TemporaryDirectory(prefix='dm32-spectrum-') as tmp:
+		binary = Path(tmp) / 'spectrum-test'
+		run(*shlex.split(os.environ.get('HOSTCC', 'cc')), '-std=c11',
+		    '-Wall', '-Wextra', '-Werror', '-pedantic', '-DSPECTRUM_HOST_TEST',
+		    '-I', root, root / 'spectrum.c', root / 'test.c', '-o', binary)
+		run(binary)
 
 
 def check_monitor_cw():
@@ -424,6 +437,7 @@ def main():
 	args = ap.parse_args()
 	if set(args.without) & set(args.with_modules):
 		ap.error('the same module cannot be both enabled and disabled')
+	check_spectrum()
 	check_monitor_cw()
 	if args.monitor_cw_tests_only:
 		return

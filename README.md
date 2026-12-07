@@ -116,6 +116,15 @@ incluso con el squelch cerrado. **Arriba/Abajo** cambia la ventana entre 2, 5, 1
 **OK** alterna entre escala fija (−150 a −30 dBm) y automática. La escala fija conserva la referencia
 al girar una antena direccional. Los huecos indican que faltó una lectura del receptor.
 
+## Espectro (RSSI por frecuencia)
+
+**Menú → Herramientas → Spectrum** (`CONFIG_SPECTRUM`, activo en la imagen DM-32UV) barre solo recepción
+alrededor de la frecuencia sintonizada. **Arriba/Abajo** elige 16, 32 o 64 puntos. **OK** cambia el paso
+entre 12.5, 25, 50, 100 y 250 kHz. El valor inicial es 64 puntos a 25 kHz: 1.575 MHz en 1.6 s.
+Al salir se restauran la frecuencia y el modo. El PTT no transmite mientras el barrido está activo.
+El detalle de tiempos, lo que no está medido y por qué no hay que flashear esto todavía está en
+[docs/spectrum.md](docs/spectrum.md).
+
 ## Frequency Scan y Morse incluidos
 
 El escaneo VFO recorre todas las bandas RX activas. Con **RX past bands**
